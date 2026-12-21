@@ -7,7 +7,7 @@ import com.actorStudio.DocumentService._
     * Created by greg on 2016-10-03.
     * A broker is pulling news from the incoming queue and passes it to a fetcher
     */
-  class BrokerActor extends Actor with ActorLogging with RandomBehaviour{
+  class BrokerActor extends BaseActor{
 
     import BrokerActor._
 
@@ -18,7 +18,7 @@ import com.actorStudio.DocumentService._
       case FeedMe =>
         val docId = getDocumentId()
         bookkeeper ! BookkeeperActor.StartProcess(docId)
-        rollTheDice()
+        if(rollTheDice()) context.stop(self)
         fetcher ! FetcherActor.FetchRequest(docId)
     }
   }

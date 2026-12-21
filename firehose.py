@@ -2,9 +2,10 @@ from flask import Flask, request
 import subprocess
 import uuid
 import json
+from sets import Set
 
 data = {}
-processed = []
+processed = Set()
 
 # Word count
 # Sentence count
@@ -34,6 +35,14 @@ def index():
     return res
 
 
+@app.route("/summary", methods=["GET"])
+def summary():
+    res = ""
+    res += "{} documents generated <br />".format(len(data.keys()))
+    res += "{} documents processed <br />".format(len(processed))
+    return res
+
+
 @app.route("/new", methods=["GET"])
 def new():
     return json.dumps(generate_news())
@@ -50,15 +59,14 @@ def get_document(doc_id):
 
 @app.route("/submit", methods=["POST"])
 def submit():
-    doc_id = request.form.get('doc_id', type=int)
-    if data.get(doc_id):
-        if doc_id not in processed:
-            processed.append(doc_id)
-            return "OK"
-        else:
-            return "Already processed", 400
-    else:
-        return "Document {} not found".format(doc_id), 404
+    ids = request.form.get('ids')
+    for i in ids.split(','):
+        doc_id = int(i)
+        if data.get(doc_id):
+            if doc_id not in processed:
+                processed.add(i)
+
+    return "OK"
 
 
 if __name__ == "__main__":

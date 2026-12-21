@@ -1,6 +1,8 @@
 package com.actorStudio
 
 import play.api.libs.ws.ning.NingWSClient
+
+import scala.collection.mutable.ListBuffer
 import scala.concurrent.ExecutionContext.Implicits.global
 /**
   * Created by greg on 2016-10-05.
@@ -25,11 +27,11 @@ object DocumentService {
     res
   }
 
-  def indexDocument(doc: Document) = {
+  def indexDocuments(docs: ListBuffer[Document]) = {
     val url = "http://localhost:5000/submit"
     wsClient
       .url(url)
-      .post(Map("doc_id" -> Seq(s"${doc.docId}")))
+      .post(Map("ids" -> Seq(docs.map(x=>x.docId).mkString(","))))
       .map { wsResponse =>
         if (!(200 to 299).contains(wsResponse.status)) {
           throw new Exception(s"Received unexpected status ${wsResponse.status} : ${wsResponse.body}")

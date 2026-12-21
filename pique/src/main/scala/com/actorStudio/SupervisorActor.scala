@@ -5,8 +5,6 @@ import akka.actor.{Actor, ActorLogging, Props}
 class SupervisorActor extends Actor with ActorLogging {
   import SupervisorActor._
 
-//  val broker_count = 5
-
   var broker = context.actorOf(BrokerActor.props, "Broker")
   var fetcher = context.actorOf(FetcherActor.props, "Fetcher")
   var indexer = context.actorOf(IndexerActor.props, "Indexer")

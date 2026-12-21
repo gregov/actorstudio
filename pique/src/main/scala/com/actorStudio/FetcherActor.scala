@@ -6,7 +6,7 @@ import com.actorStudio.DocumentService._
 /**
   * Created by greg on 2016-10-03.
   */
-class FetcherActor extends Actor with ActorLogging with RandomBehaviour{
+class FetcherActor extends BaseActor{
 
   lazy val indexer = context.actorSelection("../Indexer")
   lazy val broker = context.actorSelection("../Broker")
@@ -16,10 +16,11 @@ class FetcherActor extends Actor with ActorLogging with RandomBehaviour{
   def receive = {
     case FeedMe =>
       log.info("FeedMe received, passing to the Broker")
+      if(rollTheDice()) context.stop(self)
       broker ! BrokerActor.FeedMe
     case FetchRequest(docId) =>
       val document = fetchDocument(docId)
-      rollTheDice()
+      if(rollTheDice()) context.stop(self)
       indexer ! document
   }
 }
